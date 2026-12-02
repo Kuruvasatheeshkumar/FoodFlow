@@ -1,0 +1,329 @@
+
+/* =========================
+   FOODFLOW ORDER HISTORY
+========================= */
+
+.history-heading {
+    text-align: center;
+    padding: 65px 20px 40px;
+}
+
+.history-tag {
+    color: #ff8c42;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.history-heading h1 {
+    font-size: 46px;
+    margin: 15px 0;
+}
+
+.history-heading h1 span {
+    color: #ff8c42;
+}
+
+.history-heading p {
+    color: #aaa;
+    font-size: 16px;
+}
+
+/* =========================
+   HISTORY CONTAINER
+========================= */
+
+.history-container {
+    padding: 25px 8% 80px;
+    max-width: 1400px;
+    margin: auto;
+}
+
+#order-history {
+    width: 100%;
+}
+
+/* =========================
+   ORDER LIST
+========================= */
+
+.order-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* =========================
+   ORDER CARD
+========================= */
+
+.history-card {
+    background: #1b1b1b;
+    border: 1px solid #2c2c2c;
+    border-radius: 16px;
+    padding: 25px;
+    transition: 0.3s;
+}
+
+.history-card:hover {
+    border-color: #ff8c42;
+    transform: translateY(-2px);
+}
+
+/* CARD HEADER */
+
+.history-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #333;
+}
+
+.history-order-id {
+    color: #ff8c42;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 7px;
+    word-break: break-word;
+}
+
+.history-date {
+    color: #999;
+    font-size: 13px;
+}
+
+/* STATUS */
+
+.history-status {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 30px;
+    background: #302313;
+    color: #ffb36f;
+    border: 1px solid #68451e;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* =========================
+   ORDER ITEMS
+========================= */
+
+.history-items {
+    padding: 20px 0;
+}
+
+.history-food-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #292929;
+    color: #ccc;
+    font-size: 14px;
+}
+
+.history-food-item:last-child {
+    border-bottom: none;
+}
+
+.history-food-name {
+    color: #eee;
+}
+
+/* =========================
+   ORDER TOTAL
+========================= */
+
+.history-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-top: 18px;
+    border-top: 1px solid #333;
+}
+
+.history-total-label {
+    color: #bbb;
+    font-size: 15px;
+}
+
+.history-total {
+    color: #ff8c42;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* =========================
+   EMPTY HISTORY
+========================= */
+
+.empty-history {
+    text-align: center;
+    background: #1b1b1b;
+    border: 1px solid #2c2c2c;
+    border-radius: 16px;
+    padding: 65px 20px;
+}
+
+.empty-history h2 {
+    margin-bottom: 12px;
+    font-size: 25px;
+}
+
+.empty-history p {
+    color: #aaa;
+    margin-bottom: 25px;
+}
+
+.empty-history a {
+    display: inline-block;
+    background: #ff8c42;
+    color: #111;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.empty-history a:hover {
+    background: #ff7420;
+    transform: translateY(-2px);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 700px) {
+
+    .history-heading {
+        padding: 45px 20px 25px;
+    }
+
+    .history-heading h1 {
+        font-size: 35px;
+    }
+
+    .history-container {
+        padding: 20px;
+    }
+
+    .history-card {
+        padding: 18px;
+    }
+
+    .history-card-header {
+        align-items: flex-start;
+    }
+
+    .history-food-item {
+        font-size: 13px;
+    }
+
+    .history-total {
+        font-size: 20px;
+    }
+}
+/* Payment Method in Order History */
+.history-payment {
+    margin-top: 12px;
+    color: #ff8c42;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+
+/* Compact Order History Layout */
+
+.history-container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+#order-history {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 340px));
+    justify-content: center;
+    align-items: start;
+    gap: 20px;
+}
+
+/* Individual order box */
+#order-history .order-card {
+    width: 100%;
+    max-width: 340px;
+    padding: 18px;
+    margin: 0;
+    border-radius: 12px;
+    background: #1b1b1b;
+    border: 1px solid #333;
+    box-sizing: border-box;
+}
+
+#order-history .order-card h3 {
+    font-size: 17px;
+}
+
+#order-history .order-card p {
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    #order-history {
+        grid-template-columns: 1fr;
+    }
+
+    #order-history .order-card {
+        max-width: 100%;
+    }
+}
+
+
+/* ORDER HISTORY GRID */
+
+.history-container {
+    max-width: 1250px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+#order-history {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    align-items: start;
+}
+
+/* Individual order cards */
+#order-history .history-card {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 18px;
+    box-sizing: border-box;
+}
+
+/* Empty history message */
+#order-history .empty-history {
+    grid-column: 1 / -1;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    #order-history {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    #order-history {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodFlow | QR Generator</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .qr-generator-container {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .qr-generator-container h1 {
+            color: #ff8c42;
+            margin-bottom: 15px;
+        }
+
+        .qr-generator-container p {
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        .qr-input {
+            padding: 14px;
+            width: 220px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #1c1c1c;
+            color: white;
+            font-size: 16px;
+        }
+
+        .qr-button {
+            padding: 14px 25px;
+            background: #ff8c42;
+            color: black;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 10px;
+        }
+
+        .qr-button:hover {
+            background: #ff9f5b;
+        }
+
+        .qr-result {
+            margin-top: 35px;
+        }
+
+        .qr-result img {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .qr-table-label {
+            font-size: 22px;
+            color: #ff8c42;
+            margin: 15px;
+        }
+    </style>
+</head>
+<script src="js/theme.js"></script>
+
+<body>
+
+    <div class="qr-generator-container">
+
+        <h1>🍽️ FoodFlow QR Generator</h1>
+
+        <p>Generate a QR code for your restaurant table.</p>
+
+        <hr style="margin: 35px 0; border-color: #333;">
+
+<h2 style="color: white;">Generate QR Codes for All Tables</h2>
+
+<input
+    type="number"
+    id="totalTables"
+    class="qr-input"
+    placeholder="Enter total tables"
+    min="1"
+>
+
+<button class="qr-button" onclick="generateAllQR()">
+    Generate All QR Codes
+</button>
+
+<div class="qr-actions">
+    <button class="qr-button" onclick="downloadAllQR()">
+        ⬇ Download All QR Codes
+    </button>
+
+    <button class="qr-button" onclick="printAllQR()">
+        🖨 Print All QR Codes
+    </button>
+</div>
+
+<div id="all-qr-results"></div>
+
+        <div id="qr-result" class="qr-result"></div>
+
+    </div>
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script src="js/qr-generator.js"></script>
+
+</body>
+</html>

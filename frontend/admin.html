@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FoodFlow | Admin Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<script src="js/theme.js"></script>
+<body>
+
+    <!-- Navigation -->
+    <header class="navbar">
+        <div class="logo">FoodFlow</div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="menu.html">Menu</a>
+            <a href="cart.html">Cart</a>
+            <a href="orders.html">Orders</a>
+            <a href="admin.html" class="active">Admin</a>
+        </nav>
+    </header>
+
+    <!-- Dashboard Header -->
+    <section class="admin-header">
+        <span class="admin-tag">RESTAURANT MANAGEMENT</span>
+        <h1>Admin <span>Dashboard</span></h1>
+        <p>Manage restaurant orders and monitor operations.</p>
+    </section>
+
+    <main class="admin-container">
+
+        <!-- Dashboard Statistics -->
+        <section class="admin-stats">
+
+            <div class="stat-card">
+                <div class="stat-icon"></div>
+                <p>Total Orders</p>
+                <h2 id="total-orders">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon"></div>
+                <p>Pending Orders</p>
+                <h2 id="pending-orders">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon"></div>
+                <p>Preparing</p>
+                <h2 id="preparing-orders">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon"></div>
+                <p>Completed</p>
+                <h2 id="completed-orders">0</h2>
+            </div>
+
+        </section>
+
+        <!-- Orders Management -->
+        <section class="admin-orders-section">
+
+            <div class="admin-orders-header">
+                <div>
+                    <h2>Customer Orders</h2>
+                    <p>View and manage incoming orders.</p>
+                </div>
+
+                <button id="refresh-orders-btn" class="refresh-btn">
+                    ↻ Refresh Orders
+                </button>
+            </div>
+
+            <div id="admin-orders-container">
+                <!-- Orders will be displayed here -->
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 FoodFlow | Admin Management System</p>
+    </footer>
+
+    <script src="js/admin.js"></script>
+
+</body>
+</html>

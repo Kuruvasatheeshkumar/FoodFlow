@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FoodFlow | Digital Menu</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/menu.css">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="logo">FoodFlow</div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="menu.html" class="active">Menu</a>
+            <a href="cart.html" id="cart-link">🛒 Cart</a>
+            <a href="orders.html">Orders</a>
+            <a href="admin.html">Admin</a>
+        </nav>
+
+        <button id="theme-toggle" class="theme-toggle">
+             Light Mode
+        </button>
+    </header>
+
+    <!-- Menu Hero -->
+    <section class="menu-header">
+        <span class="menu-tag">FRESH • DELICIOUS • QUALITY</span>
+
+
+        <h1>Explore Our <span>Menu</span></h1>
+        <p>Discover your favorite flavors and enjoy every bite.</p>
+    </section>
+
+    <!-- Search and Categories -->
+    <section class="menu-controls">
+        <div class="search-box">
+            <input
+                type="text"
+                id="search-input"
+                placeholder="Search your favorite food..."
+            >
+        </div>
+
+        <div class="category-filters">
+            <button class="category-btn active" data-category="all">All</button>
+            <button class="category-btn" data-category="starters">Starters</button>
+            <button class="category-btn" data-category="main">Main Course</button>
+            <button class="category-btn" data-category="desserts">Desserts</button>
+            <button class="category-btn" data-category="drinks">Drinks</button>
+        </div>
+    </section>
+
+    <!-- Menu Items -->
+    <main class="menu-container">
+        <div class="menu-grid" id="menu-grid"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 FoodFlow | Smart Restaurant Management System</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/theme.js"></script>
+    <script src="js/menu.js"></script>
+
+</body>
+</html>

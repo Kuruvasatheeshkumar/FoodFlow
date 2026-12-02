@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FoodFlow | Shopping Cart</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/cart.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="logo">🍽️ FoodFlow</div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="menu.html">Menu</a>
+            <a href="cart.html" class="active">
+                Cart <span id="cart-count">0</span>
+            </a>
+            <a href="orders.html">Orders</a>
+            <a href="admin.html">Admin</a>
+        </nav>
+    </header>
+
+    <!-- Cart Header -->
+    <section class="cart-header">
+        <span class="cart-tag">YOUR SELECTION</span>
+
+        <h1>Your <span>Shopping Cart</span></h1>
+
+        <!-- Table Information -->
+        <div id="cart-table-info" class="table-info"></div>
+
+        <p>Review your delicious choices before checkout.</p>
+    </section>
+
+    <!-- Cart Content -->
+    <main class="cart-container">
+
+        <section class="cart-items-section">
+
+            <div class="cart-section-heading">
+                <h2>Cart Items</h2>
+
+                <button id="clear-cart-btn" class="clear-cart-btn">
+                    Clear Cart
+                </button>
+            </div>
+
+            <div id="cart-items">
+                <!-- Cart items will be dynamically displayed here -->
+            </div>
+
+        </section>
+
+        <!-- Order Summary -->
+        <aside class="cart-summary">
+
+            <h2>Order Summary</h2>
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="subtotal">₹0</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Delivery Fee</span>
+                <span id="delivery-fee">₹0</span>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-row total-row">
+                <span>Total</span>
+                <span id="total-price">₹0</span>
+            </div>
+
+            <button id="checkout-btn" class="checkout-btn">
+                Proceed to Checkout →
+            </button>
+
+            <a href="menu.html" class="continue-shopping">
+                ← Continue Shopping
+            </a>
+
+            <div id="cart-message"></div>
+
+        </aside>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 FoodFlow | Smart Restaurant Management System</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/cart.js"></script>
+    <script src="js/theme.js"></script>
+
+</body>
+</html>
+
+
+<!-- Payment Section -->
+<div id="payment-section" class="payment-section" style="display: none;">
+
+    <h2>💳 Select Payment Method</h2>
+
+    <div class="payment-options">
+
+        <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="Cash">
+            <span>💵 Cash</span>
+        </label>
+
+        <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="UPI">
+            <span>📱 UPI</span>
+        </label>
+
+        <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="Card">
+            <span>💳 Card</span>
+        </label>
+
+    </div>
+
+    <button id="confirm-payment-btn" class="checkout-btn">
+        Confirm Payment
+    </button>
+
+</div>

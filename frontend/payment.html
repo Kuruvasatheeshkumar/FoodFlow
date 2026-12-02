@@ -1,0 +1,148 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FoodFlow | Payment</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .payment-container {
+            max-width: 750px;
+            margin: 60px auto;
+            padding: 30px;
+            background: #1b1b1b;
+            border: 1px solid #333;
+            border-radius: 15px;
+            color: white;
+        }
+
+        .payment-container h1 {
+            text-align: center;
+            color: #ff8c42;
+            margin-bottom: 25px;
+        }
+
+        .payment-summary {
+            padding: 20px;
+            background: #252525;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .payment-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 12px 0;
+        }
+
+        .payment-method {
+            display: block;
+            padding: 15px;
+            margin: 12px 0;
+            background: #252525;
+            border: 1px solid #444;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .payment-method input {
+            margin-right: 12px;
+        }
+
+        .payment-total {
+            color: #ff8c42;
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .confirm-payment-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 8px;
+            background: #ff8c42;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .confirm-payment-btn:hover {
+            background: #e8752f;
+        }
+    </style>
+</head>
+<script src="js/theme.js"></script>
+
+<body>
+
+    <main class="payment-container">
+
+        <h1>Complete Your Payment</h1>
+
+        <section class="payment-summary">
+            <h2>Order Summary</h2>
+
+            <div id="payment-items">
+                Loading cart items...
+            </div>
+
+            <hr>
+
+            <div class="payment-item">
+                <span>Subtotal</span>
+                <span id="payment-subtotal">₹0</span>
+            </div>
+
+            <div class="payment-item">
+                <span>Delivery Fee</span>
+                <span id="payment-delivery">₹30</span>
+            </div>
+
+            <div class="payment-item payment-total">
+                <span>Total</span>
+                <span id="payment-total">₹0</span>
+            </div>
+        </section>
+
+        <section>
+            <h2>Select Payment Method</h2>
+
+            <label class="payment-method">
+                <input type="radio" name="paymentMethod" value="Cash">
+                Cash
+            </label>
+
+            <label class="payment-method">
+                <input type="radio" name="paymentMethod" value="UPI">
+                UPI
+            </label>
+
+            <label class="payment-method">
+                <input type="radio" name="paymentMethod" value="Card">
+                Debit / Credit Card
+            </label>
+        </section>
+
+       <div class="payment-actions">
+    <button type="button" id="paid-btn" class="confirm-payment-btn">
+        Paid
+    </button>
+
+    <button type="button" id="not-paid-btn" class="confirm-payment-btn">
+        Not Paid
+    </button>
+</div>
+    </main>
+
+    <script src="js/payment.js"></script>
+
+</body>
+</html>
+```
