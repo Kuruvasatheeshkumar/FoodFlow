@@ -291,11 +291,11 @@ app.put("/api/orders/:id/status", async (req, res) => {
         const { status } = req.body;
 
         // Validate status
-        const allowedStatuses = [
-            "Placed",
-            "Delivering",
-            "Cancelled"
-        ];
+       const allowedStatuses = [
+    "Placed",
+    "Preparing",
+    "Delivered"
+];
 
         if (!allowedStatuses.includes(status)) {
             return res.status(400).json({
