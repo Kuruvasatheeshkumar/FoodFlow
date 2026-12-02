@@ -2,7 +2,7 @@
 /* =========================
    FOODFLOW ORDER HISTORY
 ========================= */
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://foodflow-mrnk.onrender.com/api";
 const orderHistoryContainer = document.getElementById("order-history");
 
 // =========================

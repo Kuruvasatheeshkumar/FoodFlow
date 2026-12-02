@@ -57,7 +57,7 @@ async function fetchMenu() {
             menuGrid.innerHTML = "<p>Loading menu...</p>";
         }
 
-        const response = await fetch("http://localhost:5000/api/menu");
+       const response = await fetch("https://foodflow-mrnk.onrender.com/api/menu");
 
         if (!response.ok) {
             throw new Error("Failed to fetch menu");

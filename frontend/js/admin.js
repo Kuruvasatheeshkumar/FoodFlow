@@ -3,7 +3,7 @@
    FOODFLOW ADMIN DASHBOARD
 ========================= */
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://foodflow-mrnk.onrender.com/api";
 
 const adminOrdersContainer =
     document.getElementById("admin-orders-container");

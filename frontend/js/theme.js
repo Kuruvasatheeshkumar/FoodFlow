@@ -15,8 +15,8 @@ document.addEventListener("DOMContentLoaded", function () {
         if (themeButton) {
             themeButton.textContent =
                 theme === "light"
-                    ? "🌙 Dark Mode"
-                    : "☀️ Light Mode";
+                    ? " Dark Mode"
+                    : " Light Mode";
         }
 
         localStorage.setItem("foodflowTheme", theme);

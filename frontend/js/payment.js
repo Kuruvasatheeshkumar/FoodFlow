@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://foodflow-mrnk.onrender.com/api";
 const CART_KEY = "foodflowCart";
 const DELIVERY_FEE = 30;
 
