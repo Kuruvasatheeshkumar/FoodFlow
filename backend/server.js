@@ -1,10 +1,24 @@
 
+const crypto = require("crypto");
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 require("dotenv").config();
 
 const Order = require("./models/Order");
+const Admin = require("./models/Admin");
+const AdminSession = require("./models/AdminSession");
+const MenuItem = require("./models/MenuItem");
+const {
+    TOKEN_TTL_MS,
+    TOKEN_TTL_JWT,
+    getJwtSecret,
+    seedInitialAdmin,
+    extractToken,
+    requireAdminAuth
+} = require("./middleware/adminAuth");
 
 const app = express();
 
@@ -40,95 +54,111 @@ app.use(express.json());
 const menuItems = [
     {
         id: 1,
-        name: "Veg Burger",
-        category: "starters",
-        price: 149,
-        type: "veg",
-        image: "https://images.unsplash.com/photo-1520072959219-c595dc870360?auto=format&fit=crop&w=700&q=80",
-        description: "Delicious vegetable patty with fresh lettuce and sauce."
+        name: "Korean Fried Chicken",
+        category: "chicken",
+        price: 169,
+        type: "non-veg",
+        image: "assets/images/menu/korean-fried-chicken.jpg",
+        description: "Crispy double-fried chicken glazed in sweet and spicy gochujang sauce with sesame."
     },
     {
         id: 2,
-        name: "Chicken Burger",
+        name: "Chicken Lollipop",
         category: "starters",
-        price: 199,
+        price: 159,
         type: "non-veg",
-        image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=80",
-        description: "Juicy chicken burger with cheese and special sauce."
+        image: "assets/images/menu/chicken-lollipop.jpg",
+        description: "Crispy frenched chicken drumettes tossed in a tangy chili-garlic glaze."
     },
     {
         id: 3,
-        name: "French Fries",
-        category: "starters",
-        price: 99,
-        type: "veg",
-        image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=700&q=80",
-        description: "Crispy golden fries seasoned with delicious spices."
+        name: "Hot & Spicy",
+        category: "chicken",
+        price: 129,
+        type: "non-veg",
+        image: "assets/images/menu/hot-and-spicy.jpg",
+        description: "Fiery spiced crispy fried chicken packed with bold chili heat and crunch."
     },
     {
         id: 4,
-        name: "Paneer Tikka",
+        name: "Chicken Nuggets",
         category: "starters",
-        price: 189,
-        type: "veg",
-        image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=700&q=80",
-        description: "Grilled paneer with Indian spices and vegetables."
+        price: 109,
+        type: "non-veg",
+        image: "assets/images/menu/chicken-nuggets.jpg",
+        description: "Golden-brown crunchy bite-sized chicken nuggets served hot with dip."
     },
     {
         id: 5,
-        name: "Chicken Biryani",
-        category: "main",
-        price: 249,
+        name: "Peri Peri",
+        category: "chicken",
+        price: 139,
         type: "non-veg",
-        image: "https://ministryofcurry.com/wp-content/uploads/2024/06/chicken-biryani-5.jpg",
-        description: "Aromatic basmati rice with flavorful chicken and spices."
+        image: "assets/images/menu/peri-peri.jpg",
+        description: "Crispy tender chicken dusted with smoky, zesty peri peri seasoning."
     },
     {
         id: 6,
-        name: "Veg Biryani",
-        category: "main",
-        price: 199,
-        type: "veg",
-        image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=700&q=80",
-        description: "Fragrant rice cooked with fresh vegetables and spices."
+        name: "Hot & Spicy Combo",
+        category: "combos",
+        price: 219,
+        type: "non-veg",
+        image: "assets/images/menu/hot-and-spicy-combo.jpg",
+        description: "Hot & Spicy crispy chicken paired with golden fries and signature dip."
     },
     {
         id: 7,
-        name: "Pizza",
-        category: "main",
-        price: 299,
-        type: "veg",
-        image: "https://media.istockphoto.com/id/1442417585/photo/person-getting-a-piece-of-cheesy-pepperoni-pizza.jpg?s=612x612&w=0&k=20&c=k60TjxKIOIxJpd4F4yLMVjsniB4W1BpEV4Mi_nb4uJU=",
-        description: "Classic pizza with cheese, vegetables and herbs."
+        name: "Peri Peri Combo",
+        category: "combos",
+        price: 229,
+        type: "non-veg",
+        image: "assets/images/menu/peri-peri-combo.jpg",
+        description: "Peri Peri spiced chicken served with seasoned fries, garlic dip, and a chilled drink."
     },
     {
         id: 8,
-        name: "Chocolate Cake",
-        category: "desserts",
-        price: 129,
-        type: "veg",
-        image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=700&q=80",
-        description: "Rich chocolate cake for a sweet ending."
-    },
-    {
-        id: 9,
-        name: "Ice Cream",
-        category: "desserts",
-        price: 99,
-        type: "veg",
-        image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=700&q=80",
-        description: "Creamy and delicious ice cream."
-    },
-    {
-        id: 10,
-        name: "Fresh Lime Juice",
-        category: "drinks",
-        price: 79,
-        type: "veg",
-        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRl0k0h-NZki4gsdVbjmvcntIYV1Hr1NlNzyv3-Si6QzA&s",
-        description: "Refreshing lime juice made with fresh lemons."
+        name: "Korean Chicken Combo",
+        category: "combos",
+        price: 249,
+        type: "non-veg",
+        image: "assets/images/menu/korean-chicken-combo.jpg",
+        description: "Gochujang-glazed Korean Fried Chicken with crispy fries, pickled radish, and a cold drink."
     }
 ];
+
+async function syncMenuItems() {
+    const validIds = menuItems.map(item => item.id);
+    await MenuItem.deleteMany({ id: { $nin: validIds } });
+
+    await MenuItem.bulkWrite(
+        menuItems.map(item => ({
+            updateOne: {
+                filter: { id: item.id },
+                update: {
+                    $set: {
+                        name: item.name,
+                        category: item.category,
+                        type: item.type,
+                        image: item.image,
+                        description: item.description
+                    },
+                    $setOnInsert: {
+                        price: item.price
+                    }
+                },
+                upsert: true
+            }
+        }))
+    );
+
+    // Ensure initial prices match the updated menu specification
+    for (const item of menuItems) {
+        await MenuItem.updateOne(
+            { id: item.id, price: { $exists: false } },
+            { $set: { price: item.price } }
+        );
+    }
+}
 
 // =========================
 // HOME ROUTE
@@ -142,12 +172,24 @@ app.get("/", (req, res) => {
 // GET MENU API
 // =========================
 
-app.get("/api/menu", (req, res) => {
-    res.status(200).json({
-        success: true,
-        count: menuItems.length,
-        data: menuItems
-    });
+app.get("/api/menu", async (req, res) => {
+    try {
+        const dbItems = await MenuItem.find().sort({ id: 1 }).lean();
+        const data = dbItems.length > 0 ? dbItems : menuItems;
+
+        res.status(200).json({
+            success: true,
+            count: data.length,
+            data
+        });
+    } catch (error) {
+        console.error("Fetch menu error:", error.message);
+        res.status(200).json({
+            success: true,
+            count: menuItems.length,
+            data: menuItems
+        });
+    }
 });
 
 
@@ -259,118 +301,191 @@ app.post("/api/orders", async (req, res) => {
 
 
 // =========================
-// GET ALL ORDERS API
+// ADMIN AUTHENTICATION APIs
 // =========================
 
-app.get("/api/orders", async (req, res) => {
+app.post("/api/admin/login", async (req, res) => {
     try {
-        const orders = await Order.find().sort({ date: -1 });
+        const { email, password } = req.body || {};
 
-        res.status(200).json({
-            success: true,
-            count: orders.length,
-            data: orders
+        if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and password are required."
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        const admin = await Admin.findOne({ email: normalizedEmail });
+
+        const isPasswordValid = admin
+            ? await bcrypt.compare(password, admin.passwordHash)
+            : false;
+
+        if (!admin || !isPasswordValid) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password."
+            });
+        }
+
+        const jti = crypto.randomUUID();
+        const expiresAt = new Date(Date.now() + TOKEN_TTL_MS);
+
+        await AdminSession.create({
+            jti,
+            adminId: admin._id,
+            expiresAt
         });
 
-    } catch (error) {
-        console.error("Fetch orders error:", error.message);
+        const token = jwt.sign(
+            {
+                sub: admin._id.toString(),
+                email: admin.email,
+                role: admin.role,
+                jti
+            },
+            getJwtSecret(),
+            { expiresIn: TOKEN_TTL_JWT }
+        );
 
-        res.status(500).json({
+        return res.status(200).json({
+            success: true,
+            message: "Sign in successful",
+            token,
+            admin: {
+                email: admin.email,
+                role: admin.role
+            }
+        });
+    } catch (error) {
+        console.error("Admin login error:", error.message);
+        return res.status(500).json({
             success: false,
-            message: "Failed to fetch orders"
+            message: "Unable to complete sign in."
+        });
+    }
+});
+
+app.get("/api/admin/verify", requireAdminAuth, (req, res) => {
+    res.status(200).json({
+        success: true,
+        admin: {
+            email: req.admin.email,
+            role: req.admin.role
+        }
+    });
+});
+
+app.post("/api/admin/logout", async (req, res) => {
+    try {
+        const token = extractToken(req);
+
+        if (token) {
+            try {
+                const decoded = jwt.verify(token, getJwtSecret());
+                if (decoded && decoded.jti) {
+                    await AdminSession.deleteOne({ jti: decoded.jti });
+                }
+            } catch (err) {
+                // Ignore invalid/expired token on logout
+            }
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Logged out successfully"
+        });
+    } catch (error) {
+        console.error("Admin logout error:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to log out."
         });
     }
 });
 
 // =========================
-// UPDATE ORDER STATUS API
+// ADMIN MENU MANAGEMENT APIs
 // =========================
 
-app.put("/api/orders/:id/status", async (req, res) => {
+app.get("/api/admin/menu", requireAdminAuth, async (req, res) => {
     try {
-        const { status } = req.body;
+        const items = await MenuItem.find().sort({ id: 1 }).lean();
 
-        // Validate status
-       const allowedStatuses = [
-    "Placed",
-    "Preparing",
-    "Delivered"
-];
+        res.status(200).json({
+            success: true,
+            count: items.length,
+            data: items
+        });
+    } catch (error) {
+        console.error("Admin fetch menu error:", error.message);
+        res.status(500).json({
+            success: false,
+            message: "Failed to fetch menu items"
+        });
+    }
+});
 
-        if (!allowedStatuses.includes(status)) {
+app.put("/api/admin/menu/:id", requireAdminAuth, async (req, res) => {
+    try {
+        const itemId = Number(req.params.id);
+        const { price, description } = req.body || {};
+
+        if (!Number.isInteger(itemId) || itemId < 1) {
             return res.status(400).json({
                 success: false,
-                message: "Invalid order status",
-                allowedStatuses
+                message: "Invalid menu item ID"
             });
         }
 
-        // Validate MongoDB ID
-        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+        const updates = {};
+
+        if (price !== undefined) {
+            const numericPrice = Number(price);
+            if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Price must be a positive number"
+                });
+            }
+            updates.price = numericPrice;
+        }
+
+        if (description !== undefined) {
+            updates.description = String(description).trim();
+        }
+
+        if (Object.keys(updates).length === 0) {
             return res.status(400).json({
                 success: false,
-                message: "Invalid order ID"
+                message: "No valid fields provided for update"
             });
         }
 
-        // Update order in MongoDB
-        const updatedOrder = await Order.findByIdAndUpdate(
-            req.params.id,
-            { status: status },
+        const updatedItem = await MenuItem.findOneAndUpdate(
+            { id: itemId },
+            { $set: updates },
             { new: true, runValidators: true }
         );
 
-        // Order not found
-        if (!updatedOrder) {
+        if (!updatedItem) {
             return res.status(404).json({
                 success: false,
-                message: "Order not found"
+                message: "Menu item not found"
             });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
-            message: "Order status updated successfully",
-            data: updatedOrder
+            message: "Menu item updated successfully",
+            data: updatedItem
         });
-
     } catch (error) {
-        console.error("Update order error:", error.message);
-
-        res.status(500).json({
+        console.error("Admin update menu error:", error.message);
+        return res.status(500).json({
             success: false,
-            message: "Failed to update order status"
-        });
-    }
-});
-
-// =========================
-// DELETE ORDER API
-// =========================
-
-app.delete("/api/orders/:id", async (req, res) => {
-    try {
-        const deletedOrder = await Order.findByIdAndDelete(req.params.id);
-
-        if (!deletedOrder) {
-            return res.status(404).json({
-                success: false,
-                message: "Order not found"
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            message: "Order deleted successfully",
-            data: deletedOrder
-        });
-
-    } catch (error) {
-        console.error("Delete order error:", error.message);
-
-        res.status(500).json({
-            success: false,
-            message: "Failed to delete order"
+            message: "Failed to update menu item"
         });
     }
 });
@@ -379,13 +494,19 @@ app.delete("/api/orders/:id", async (req, res) => {
 // START SERVER
 // =========================
 
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 async function startServer() {
     try {
         await mongoose.connect(process.env.MONGO_URI);
 
         console.log("MongoDB connected successfully!");
+
+        await seedInitialAdmin();
+        console.log("Admin authentication initialized.");
+
+        await syncMenuItems();
+        console.log("Menu items synchronized.");
 
         app.listen(PORT, () => {
             console.log(`FoodFlow server running at http://localhost:${PORT}`);
