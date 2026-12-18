@@ -31,7 +31,105 @@ if (tableInfo && tableNumber) {
 // FOOD DATA
 // =========================
 
+const API_URL =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1" ||
+    window.location.protocol === "file:"
+        ? "http://localhost:5000/api"
+        : "https://foodflow-mrnk.onrender.com/api";
+
+const FALLBACK_MENU_ITEMS = [
+    {
+        id: 1,
+        name: "Korean Fried Chicken",
+        category: "chicken",
+        price: 169,
+        type: "non-veg",
+        image: "assets/images/menu/korean-fried-chicken.jpg",
+        description: "Crispy double-fried chicken glazed in sweet and spicy gochujang sauce with sesame."
+    },
+    {
+        id: 2,
+        name: "Chicken Lollipop",
+        category: "starters",
+        price: 159,
+        type: "non-veg",
+        image: "assets/images/menu/chicken-lollipop.jpg",
+        description: "Crispy frenched chicken drumettes tossed in a tangy chili-garlic glaze."
+    },
+    {
+        id: 3,
+        name: "Hot & Spicy",
+        category: "chicken",
+        price: 129,
+        type: "non-veg",
+        image: "assets/images/menu/hot-and-spicy.jpg",
+        description: "Fiery spiced crispy fried chicken packed with bold chili heat and crunch."
+    },
+    {
+        id: 4,
+        name: "Chicken Nuggets",
+        category: "starters",
+        price: 109,
+        type: "non-veg",
+        image: "assets/images/menu/chicken-nuggets.jpg",
+        description: "Golden-brown crunchy bite-sized chicken nuggets served hot with dip."
+    },
+    {
+        id: 5,
+        name: "Peri Peri",
+        category: "chicken",
+        price: 139,
+        type: "non-veg",
+        image: "assets/images/menu/peri-peri.jpg",
+        description: "Crispy tender chicken dusted with smoky, zesty peri peri seasoning."
+    },
+    {
+        id: 6,
+        name: "Hot & Spicy Combo",
+        category: "combos",
+        price: 219,
+        type: "non-veg",
+        image: "assets/images/menu/hot-and-spicy-combo.jpg",
+        description: "Hot & Spicy crispy chicken paired with golden fries and signature dip."
+    },
+    {
+        id: 7,
+        name: "Peri Peri Combo",
+        category: "combos",
+        price: 229,
+        type: "non-veg",
+        image: "assets/images/menu/peri-peri-combo.jpg",
+        description: "Peri Peri spiced chicken served with seasoned fries, garlic dip, and a chilled drink."
+    },
+    {
+        id: 8,
+        name: "Korean Chicken Combo",
+        category: "combos",
+        price: 249,
+        type: "non-veg",
+        image: "assets/images/menu/korean-chicken-combo.jpg",
+        description: "Gochujang-glazed Korean Fried Chicken with crispy fries, pickled radish, and a cold drink."
+    }
+];
+
 let menuItems = [];
+
+function deduplicateMenuItems(items) {
+    const seenIds = new Set();
+    const seenNames = new Set();
+
+    return items.filter(item => {
+        const keyId = String(item.id);
+        const keyName = String(item.name || "").trim().toLowerCase();
+        if (seenIds.has(keyId) || seenNames.has(keyName)) {
+            return false;
+        }
+        seenIds.add(keyId);
+        seenNames.add(keyName);
+        return true;
+    });
+}
 
 // =========================
 // CART STORAGE
@@ -57,7 +155,7 @@ async function fetchMenu() {
             menuGrid.innerHTML = "<p>Loading menu...</p>";
         }
 
-       const response = await fetch("https://foodflow-mrnk.onrender.com/api/menu");
+        const response = await fetch(`${API_URL}/menu`);
 
         if (!response.ok) {
             throw new Error("Failed to fetch menu");
@@ -65,8 +163,8 @@ async function fetchMenu() {
 
         const result = await response.json();
 
-        if (result.success) {
-            menuItems = result.data;
+        if (result.success && Array.isArray(result.data) && result.data.length > 0) {
+            menuItems = deduplicateMenuItems(result.data);
             console.log("Menu loaded from backend:", menuItems);
             filterMenu();
         } else {
@@ -75,12 +173,8 @@ async function fetchMenu() {
 
     } catch (error) {
         console.error("Menu loading error:", error.message);
-
-        if (menuGrid) {
-            menuGrid.innerHTML = `
-                <p>Unable to load menu. Please try again.</p>
-            `;
-        }
+        menuItems = deduplicateMenuItems(FALLBACK_MENU_ITEMS);
+        filterMenu();
     }
 }
 
@@ -134,7 +228,7 @@ function displayMenu(items) {
                         class="add-cart-btn"
                         onclick="addToCart(${item.id}, this)"
                     >
-                        + Add
+                        Add to Cart
                     </button>
 
                 </div>
@@ -208,11 +302,14 @@ function addToCart(itemId, button) {
     // Update cart count
     updateCartCount();
 
-    // Change Add button to Added
+    // Change button text temporarily to give instant feedback
     if (button) {
         button.textContent = "✓ Added";
-        button.style.backgroundColor = "#28a745";
-        button.style.color = "#ffffff";
+        button.classList.add("added");
+        setTimeout(() => {
+            button.textContent = "Add to Cart";
+            button.classList.remove("added");
+        }, 1200);
     }
 
     showCartMessage(`${item.name} added to cart!`);

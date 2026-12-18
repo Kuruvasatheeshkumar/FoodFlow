@@ -9,8 +9,14 @@
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/admin.css">
+    <script>
+        document.documentElement.classList.add("admin-auth-checking");
+        if (!sessionStorage.getItem("foodflowAdminToken")) {
+            window.location.replace("admin-login.html");
+        }
+    </script>
+    <script src="js/theme.js"></script>
 </head>
-<script src="js/theme.js"></script>
 <body>
 
     <!-- Navigation -->
@@ -21,17 +27,24 @@
             <a href="index.html">Home</a>
             <a href="menu.html">Menu</a>
             <a href="cart.html">Cart</a>
-            <a href="orders.html">Orders</a>
             <a href="admin.html" class="active">Admin</a>
         </nav>
+
+        <div class="admin-nav-actions">
+            <span id="admin-session-email" class="admin-session-email"></span>
+            <button id="admin-logout-btn" class="logout-btn" type="button">
+                Logout
+            </button>
+        </div>
     </header>
 
     <!-- Dashboard Header -->
     <section class="admin-header">
         <span class="admin-tag">RESTAURANT MANAGEMENT</span>
         <h1>Admin <span>Dashboard</span></h1>
-        <p>Manage restaurant orders and monitor operations.</p>
+        <p>Manage your chicken menu items, prices, and restaurant operations.</p>
     </section>
+    
 
     <main class="admin-container">
 
@@ -40,46 +53,46 @@
 
             <div class="stat-card">
                 <div class="stat-icon"></div>
-                <p>Total Orders</p>
-                <h2 id="total-orders">0</h2>
+                <p>Total Menu Items</p>
+                <h2 id="total-menu-items">0</h2>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon"></div>
-                <p>Pending Orders</p>
-                <h2 id="pending-orders">0</h2>
+                <p>Starters</p>
+                <h2 id="starter-items">0</h2>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon"></div>
-                <p>Preparing</p>
-                <h2 id="preparing-orders">0</h2>
+                <p>Chicken Specials</p>
+                <h2 id="chicken-items">0</h2>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon"></div>
-                <p>Completed</p>
-                <h2 id="completed-orders">0</h2>
+                <p>Combo Meals</p>
+                <h2 id="combo-items">0</h2>
             </div>
 
         </section>
 
-        <!-- Orders Management -->
-        <section class="admin-orders-section">
+        <!-- Menu Management -->
+        <section class="admin-menu-section">
 
             <div class="admin-orders-header">
                 <div>
-                    <h2>Customer Orders</h2>
-                    <p>View and manage incoming orders.</p>
+                    <h2>Menu Management</h2>
+                    <p>Synchronized with the live customer menu and selling prices.</p>
                 </div>
 
-                <button id="refresh-orders-btn" class="refresh-btn">
-                    ↻ Refresh Orders
+                <button id="refresh-menu-btn" class="refresh-btn">
+                    ↻ Refresh Menu
                 </button>
             </div>
 
-            <div id="admin-orders-container">
-                <!-- Orders will be displayed here -->
+            <div id="admin-menu-container" class="admin-menu-grid">
+                <!-- Menu items will be displayed here -->
             </div>
 
         </section>

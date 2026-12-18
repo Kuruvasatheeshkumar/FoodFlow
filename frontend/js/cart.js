@@ -143,14 +143,14 @@ function renderCart() {
 function changeQuantity(itemId, change) {
     let cart = getCart();
 
-    const item = cart.find(item => item.id === itemId);
+    const item = cart.find(item => String(item.id) === String(itemId));
 
     if (!item) return;
 
     item.quantity = Number(item.quantity) + change;
 
     if (item.quantity <= 0) {
-        cart = cart.filter(item => item.id !== itemId);
+        cart = cart.filter(item => String(item.id) !== String(itemId));
     }
 
     saveCart(cart);
@@ -164,7 +164,7 @@ function changeQuantity(itemId, change) {
 function removeItem(itemId) {
     let cart = getCart();
 
-    cart = cart.filter(item => item.id !== itemId);
+    cart = cart.filter(item => String(item.id) !== String(itemId));
 
     saveCart(cart);
     renderCart();

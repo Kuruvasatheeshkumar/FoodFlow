@@ -3,62 +3,166 @@
    FOODFLOW ADMIN DASHBOARD
 ========================= */
 
-const API_URL = "https://foodflow-mrnk.onrender.com/api";
+const API_URL =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1" ||
+    window.location.protocol === "file:"
+        ? "http://localhost:5000/api"
+        : "https://foodflow-mrnk.onrender.com/api";
 
-const adminOrdersContainer =
-    document.getElementById("admin-orders-container");
+const ADMIN_TOKEN_KEY = "foodflowAdminToken";
+const ADMIN_EMAIL_KEY = "foodflowAdminEmail";
+
+const adminMenuContainer =
+    document.getElementById("admin-menu-container");
+const adminLogoutButton =
+    document.getElementById("admin-logout-btn");
+const adminSessionEmail =
+    document.getElementById("admin-session-email");
+
+// =========================
+// AUTHENTICATION HELPERS
+// =========================
+
+function getAdminToken() {
+    return sessionStorage.getItem(ADMIN_TOKEN_KEY);
+}
+
+function clearAdminSession() {
+    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    sessionStorage.removeItem(ADMIN_EMAIL_KEY);
+}
+
+function redirectToSignIn() {
+    clearAdminSession();
+    window.location.replace("admin-login.html");
+}
+
+function getAuthHeaders(extraHeaders = {}) {
+    const token = getAdminToken();
+    return {
+        ...extraHeaders,
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+    };
+}
+
+async function verifyAdminSession() {
+    const token = getAdminToken();
+    if (!token) {
+        redirectToSignIn();
+        return false;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/admin/verify`, {
+            method: "GET",
+            headers: getAuthHeaders()
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            redirectToSignIn();
+            return false;
+        }
+
+        if (adminSessionEmail && result.admin && result.admin.email) {
+            adminSessionEmail.textContent = result.admin.email;
+        }
+
+        document.documentElement.classList.remove("admin-auth-checking");
+        return true;
+    } catch (error) {
+        console.error("Admin session verification error:", error);
+        redirectToSignIn();
+        return false;
+    }
+}
+
+async function logoutAdmin() {
+    if (adminLogoutButton) {
+        adminLogoutButton.disabled = true;
+        adminLogoutButton.textContent = "Logging out...";
+    }
+
+    try {
+        const token = getAdminToken();
+        if (token) {
+            await fetch(`${API_URL}/admin/logout`, {
+                method: "POST",
+                headers: getAuthHeaders()
+            });
+        }
+    } catch (error) {
+        console.error("Logout request error:", error);
+    } finally {
+        redirectToSignIn();
+    }
+}
 
 // =========================
 // UPDATE DASHBOARD STATS
 // =========================
 
-function updateAdminStats(orders) {
-    const total = orders.length;
+function updateAdminStats(items) {
+    const total = items.length;
+    const starters = items.filter(item => item.category === "starters").length;
+    const chicken = items.filter(item => item.category === "chicken").length;
+    const combos = items.filter(item => item.category === "combos").length;
 
-    const pending = orders.filter(order =>
-        order.status === "Placed"
-    ).length;
+    const totalEl = document.getElementById("total-menu-items");
+    const startersEl = document.getElementById("starter-items");
+    const chickenEl = document.getElementById("chicken-items");
+    const combosEl = document.getElementById("combo-items");
 
-    const preparing = orders.filter(order =>
-        order.status === "Preparing"
-    ).length;
+    if (totalEl) totalEl.textContent = total;
+    if (startersEl) startersEl.textContent = starters;
+    if (chickenEl) chickenEl.textContent = chicken;
+    if (combosEl) combosEl.textContent = combos;
+}
 
-    const completed = orders.filter(order =>
-        order.status === "Delivered"
-    ).length;
-
-    document.getElementById("total-orders").textContent = total;
-    document.getElementById("pending-orders").textContent = pending;
-    document.getElementById("preparing-orders").textContent = preparing;
-    document.getElementById("completed-orders").textContent = completed;
+function formatCategoryLabel(category) {
+    const labels = {
+        starters: "Starters",
+        chicken: "Chicken Specials",
+        combos: "Combos"
+    };
+    return labels[category] || category;
 }
 
 // =========================
-// LOAD ORDERS FROM MONGODB
+// LOAD MENU FROM MONGODB
 // =========================
 
-async function loadAdminOrders() {
-    if (!adminOrdersContainer) return;
+async function loadAdminMenu() {
+    if (!adminMenuContainer) return;
 
-    adminOrdersContainer.innerHTML = "<p>Loading orders...</p>";
+    adminMenuContainer.innerHTML = "<p>Loading menu items...</p>";
 
     try {
-        const response = await fetch(`${API_URL}/orders`);
+        const response = await fetch(`${API_URL}/admin/menu`, {
+            headers: getAuthHeaders()
+        });
+
+        if (response.status === 401) {
+            redirectToSignIn();
+            return;
+        }
 
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-            throw new Error(result.message || "Failed to load orders");
+            throw new Error(result.message || "Failed to load menu items");
         }
 
-        renderAdminOrders(result.data || []);
+        renderAdminMenu(result.data || []);
 
     } catch (error) {
-        console.error("Admin orders error:", error);
+        console.error("Admin menu error:", error);
 
-        adminOrdersContainer.innerHTML = `
+        adminMenuContainer.innerHTML = `
             <div class="admin-empty-orders">
-                <h3> Unable to load orders</h3>
+                <h3>Unable to load menu</h3>
                 <p>Check your backend server and try refreshing.</p>
             </div>
         `;
@@ -66,181 +170,137 @@ async function loadAdminOrders() {
 }
 
 // =========================
-// DISPLAY ORDERS
+// DISPLAY MENU ITEMS
 // =========================
 
-function renderAdminOrders(orders) {
-    if (!adminOrdersContainer) return;
+function renderAdminMenu(items) {
+    if (!adminMenuContainer) return;
 
-    updateAdminStats(orders);
+    updateAdminStats(items);
 
-    if (orders.length === 0) {
-        adminOrdersContainer.innerHTML = `
+    if (items.length === 0) {
+        adminMenuContainer.innerHTML = `
             <div class="admin-empty-orders">
-                <h3> No orders yet</h3>
-                <p>Customer orders will appear here when they place an order.</p>
+                <h3>No menu items found</h3>
+                <p>Add items in the backend to see them here.</p>
             </div>
         `;
         return;
     }
 
-    // Newest orders first
-    const sortedOrders = [...orders].sort((a, b) =>
-        new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
-    );
+    adminMenuContainer.innerHTML = items.map(item => `
+        <div class="admin-menu-card">
+            <img
+                src="${item.image}"
+                alt="${item.name}"
+                class="admin-menu-image"
+                onerror="this.src='https://placehold.co/600x400/1b1b1b/ff8c42?text=FoodFlow'"
+            >
 
-    adminOrdersContainer.innerHTML = sortedOrders.map(order => `
-        <div class="admin-order-card">
-
-            <div class="admin-order-header">
-                <div>
-                    <div class="admin-order-id">
-                        Order #${order.orderId}
-                    </div>
-
-                    <div class="admin-order-date">
-                        ${order.date || (order.createdAt
-                            ? new Date(order.createdAt).toLocaleString()
-                            : "Date unavailable")}
-                    </div>
-
-                    ${order.tableNumber ? `
-                        <div class="admin-order-date">
-                            Table ${order.tableNumber}
-                        </div>
-                    ` : ""}
+            <div class="admin-menu-body">
+                <div class="admin-menu-top">
+                    <span class="admin-order-status">${formatCategoryLabel(item.category)}</span>
+                    <span class="admin-menu-price">₹${item.price}</span>
                 </div>
 
-                <span class="admin-order-status">
-                    ${order.status || "Placed"}
-                </span>
-            </div>
+                <h3 class="admin-menu-title">${item.name}</h3>
+                <p class="admin-menu-desc">${item.description || ""}</p>
 
-            <div class="admin-order-items">
-                ${(order.items || []).map(item => `
-                    <div class="admin-order-item">
-                        <span>${item.name} × ${item.quantity}</span>
-                        <span>₹${Number(item.price) * Number(item.quantity)}</span>
-                    </div>
-                `).join("")}
-            </div>
-
-            <div class="admin-order-footer">
-
-                <div class="admin-payment-details">
-                    <div class="admin-payment-method">
-                         Payment Method:
-                        <strong>${order.paymentMethod || "Not specified"}</strong>
-                    </div>
-
-                    <div class="admin-payment-status">
-                         Payment Status:
-                        <strong>${order.paymentStatus || "Pending"}</strong>
-                    </div>
+                <div class="admin-price-control">
+                    <label for="price-${item.id}">Price (₹):</label>
+                    <input
+                        type="number"
+                        id="price-${item.id}"
+                        class="admin-price-input"
+                        value="${item.price}"
+                        min="1"
+                    >
+                    <button
+                        type="button"
+                        class="admin-save-price-btn"
+                        onclick="updateMenuPrice(${item.id})"
+                    >
+                        Save
+                    </button>
                 </div>
-
-                <span class="admin-order-total-label">
-                    Order Total
-                </span>
-
-                <span class="admin-order-total">
-                    ₹${order.total}
-                </span>
             </div>
-
-            <div class="admin-status-control">
-                <label for="status-${order._id}">
-                    Update Status:
-                </label>
-
-                <select
-                    id="status-${order._id}"
-                    class="admin-status-select"
-                    onchange="updateOrderStatus('${order._id}', this.value)"
-                >
-                    <option value="Preparing"
-                        ${order.status === "Preparing" ? "selected" : ""}>
-                        Preparing
-                    </option>
-
-                    <option value="Delivered"
-                        ${order.status === "Delivered" ? "selected" : ""}>
-                        Delivered
-                    </option>
-                </select>
-            </div>
-
         </div>
     `).join("");
 }
 
 // =========================
-// UPDATE ORDER STATUS
+// UPDATE MENU ITEM PRICE
 // =========================
 
-async function updateOrderStatus(orderId, newStatus) {
-    if (!["Preparing", "Delivered"].includes(newStatus)) {
-        alert("Invalid order status.");
+async function updateMenuPrice(itemId) {
+    const input = document.getElementById(`price-${itemId}`);
+    if (!input) return;
+
+    const newPrice = Number(input.value);
+    if (!Number.isFinite(newPrice) || newPrice <= 0) {
+        alert("Please enter a valid positive price.");
         return;
     }
 
     try {
-        const response = await fetch(
-            `${API_URL}/orders/${orderId}/status`,
-            {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    status: newStatus
-                })
-            }
-        );
+        const response = await fetch(`${API_URL}/admin/menu/${itemId}`, {
+            method: "PUT",
+            headers: getAuthHeaders({
+                "Content-Type": "application/json"
+            }),
+            body: JSON.stringify({ price: newPrice })
+        });
+
+        if (response.status === 401) {
+            redirectToSignIn();
+            return;
+        }
 
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-            throw new Error(result.message || "Status update failed");
+            throw new Error(result.message || "Failed to update price");
         }
 
-        alert(`Order updated to ${newStatus}`);
-
-        // Reload latest orders from MongoDB
-        loadAdminOrders();
-
+        alert(`${result.data.name} price updated to ₹${result.data.price}`);
+        loadAdminMenu();
     } catch (error) {
-        console.error("Status update error:", error);
-        alert("Unable to update order status: " + error.message);
-
-        loadAdminOrders();
+        console.error("Update menu price error:", error);
+        alert("Unable to update price: " + error.message);
     }
 }
 
 // =========================
-// REFRESH BUTTON
+// LOGOUT & REFRESH BUTTONS
 // =========================
 
-const refreshOrdersButton =
-    document.getElementById("refresh-orders-btn");
-
-if (refreshOrdersButton) {
-    refreshOrdersButton.addEventListener("click", loadAdminOrders);
+if (adminLogoutButton) {
+    adminLogoutButton.addEventListener("click", logoutAdmin);
 }
+
+const refreshMenuButton =
+    document.getElementById("refresh-menu-btn");
+
+if (refreshMenuButton) {
+    refreshMenuButton.addEventListener("click", loadAdminMenu);
+}
+
+// Re-check auth if restored from browser back-forward cache
+window.addEventListener("pageshow", (event) => {
+    if (event.persisted && !getAdminToken()) {
+        redirectToSignIn();
+    }
+});
 
 // =========================
 // INITIALIZE DASHBOARD
 // =========================
-console.log("Admin JS loaded");
 
-console.log(
-    "Refresh button:",
-    document.getElementById("refresh-orders-btn")
-);
+async function initAdminDashboard() {
+    const isAuthenticated = await verifyAdminSession();
+    if (!isAuthenticated) return;
 
-console.log(
-    "Orders container:",
-    document.getElementById("admin-orders-container")
-);
-loadAdminOrders();
+    loadAdminMenu();
+}
 
+initAdminDashboard();

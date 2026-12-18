@@ -424,3 +424,368 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================
+   ADMIN AUTH GATE & LOGOUT
+========================= */
+
+html.admin-auth-checking body {
+    visibility: hidden;
+}
+
+.admin-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-session-email {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.logout-btn {
+    padding: 10px 18px;
+    border: 1px solid #ff8c42;
+    border-radius: 8px;
+    background: transparent;
+    color: #ff8c42;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.logout-btn:hover {
+    background: #ff8c42;
+    color: #111;
+}
+
+.logout-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* =========================
+   ADMIN SIGN IN PAGE
+========================= */
+
+.admin-auth-wrapper {
+    min-height: calc(100vh - 170px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.admin-auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: #1b1b1b;
+    border: 1px solid #2c2c2c;
+    border-radius: 16px;
+    padding: 36px 32px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.admin-auth-card h1 {
+    font-size: 34px;
+    margin: 12px 0 8px;
+}
+
+.admin-auth-card h1 span {
+    color: #ff8c42;
+}
+
+.admin-auth-subtitle {
+    color: #aaa;
+    font-size: 14px;
+    margin-bottom: 26px;
+}
+
+.admin-auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.admin-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-form-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ddd;
+}
+
+.admin-form-group input {
+    width: 100%;
+    padding: 12px 14px;
+    background: #121212;
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.admin-form-group input:focus {
+    border-color: #ff8c42;
+}
+
+.admin-password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.admin-password-wrapper input {
+    padding-right: 68px;
+}
+
+.admin-toggle-password {
+    position: absolute;
+    right: 10px;
+    background: transparent;
+    border: none;
+    color: #ff8c42;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 8px;
+}
+
+.admin-auth-error {
+    background: rgba(229, 62, 62, 0.14);
+    border: 1px solid rgba(229, 62, 62, 0.45);
+    color: #ff8b8b;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.admin-signin-btn {
+    width: 100%;
+    padding: 13px 20px;
+    margin-top: 4px;
+    border: none;
+    border-radius: 8px;
+    background: #ff8c42;
+    color: #111;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.25s ease, transform 0.2s ease;
+}
+
+.admin-signin-btn:hover {
+    background: #ff7420;
+    transform: translateY(-1px);
+}
+
+.admin-signin-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Light Mode Support for Admin Auth & Dashboard */
+body.light-mode .admin-auth-card,
+body.light-mode .stat-card,
+body.light-mode .admin-order-card,
+body.light-mode .admin-menu-card,
+body.light-mode .admin-empty-orders {
+    background: #ffffff;
+    border-color: #dddddd;
+    color: #222222;
+}
+
+body.light-mode .admin-auth-subtitle,
+body.light-mode .admin-session-email,
+body.light-mode .admin-header p,
+body.light-mode .stat-card p {
+    color: #666666;
+}
+
+body.light-mode .admin-form-group label {
+    color: #333333;
+}
+
+body.light-mode .admin-form-group input {
+    background: #f9f9f9;
+    border-color: #cccccc;
+    color: #222222;
+}
+
+body.light-mode .admin-auth-error {
+    background: #fdecec;
+    border-color: #f5b5b5;
+    color: #b42318;
+}
+
+body.light-mode .admin-payment-details {
+    background: #f7f7f7;
+    border-color: #e0e0e0;
+}
+
+body.light-mode .admin-payment-method,
+body.light-mode .admin-payment-status,
+body.light-mode .admin-order-item {
+    color: #444444;
+}
+
+body.light-mode .admin-status-select {
+    background: #f9f9f9;
+    border-color: #cccccc;
+    color: #222222;
+}
+
+@media (max-width: 600px) {
+    .admin-auth-card {
+        padding: 28px 20px;
+    }
+
+    .admin-session-email {
+        display: none;
+    }
+}
+
+/* =========================
+   ADMIN MENU MANAGEMENT
+========================= */
+
+.admin-menu-section {
+    margin-top: 20px;
+}
+
+.admin-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.admin-menu-card {
+    background: #1b1b1b;
+    border: 1px solid #2c2c2c;
+    border-radius: 15px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: 0.3s;
+}
+
+.admin-menu-card:hover {
+    border-color: #ff8c42;
+    transform: translateY(-3px);
+}
+
+.admin-menu-image {
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+    display: block;
+}
+
+.admin-menu-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.admin-menu-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.admin-menu-price {
+    color: #ff8c42;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.admin-menu-title {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.admin-menu-desc {
+    color: #aaa;
+    font-size: 13px;
+    margin-bottom: 16px;
+    flex: 1;
+}
+
+.admin-price-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid #2e2e2e;
+}
+
+.admin-price-control label {
+    font-size: 13px;
+    color: #aaa;
+    white-space: nowrap;
+}
+
+.admin-price-input {
+    width: 80px;
+    padding: 7px 10px;
+    background: #121212;
+    border: 1px solid #3a3a3a;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 14px;
+}
+
+.admin-save-price-btn {
+    margin-left: auto;
+    padding: 8px 14px;
+    background: #ff8c42;
+    border: none;
+    border-radius: 6px;
+    color: #111;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.admin-save-price-btn:hover {
+    background: #ff7420;
+}
+
+body.light-mode .admin-menu-desc,
+body.light-mode .admin-price-control label {
+    color: #666666;
+}
+
+body.light-mode .admin-price-control {
+    border-top-color: #e5e5e5;
+}
+
+body.light-mode .admin-price-input {
+    background: #f9f9f9;
+    border-color: #cccccc;
+    color: #222222;
+}
+
+@media (max-width: 1150px) {
+    .admin-menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .admin-menu-grid {
+        grid-template-columns: 1fr;
+    }
+}
